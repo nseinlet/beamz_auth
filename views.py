@@ -153,6 +153,11 @@ def otp(request):
         if device['type'] == 'email':
             device['instance'].generate_challenge()
 
+    form.fields['otp_token'].widget.attrs.update({
+        'autofocus': True,
+        'autocomplete': 'one-time-code',
+        'inputmode': 'numeric',
+    })
     return render(request, "auth-otp.html", {"form": form, "device": device, "error_msg": error_msg})
 
 
