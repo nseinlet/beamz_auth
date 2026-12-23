@@ -3,6 +3,7 @@ import json
 
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
+from django_otp.decorators import otp_required
 from django.contrib.auth.models import User
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -171,11 +172,14 @@ def otp_new_challenge(request):
     return JsonResponse({"generated": False})
 
 
-@login_required
+@otp_required
 def otp_totp_qr_code(request):
     device = request.user.ensure_totp_device()
     response = HttpResponse(content_type='image/svg+xml')
-    write_qrcode_image(device.config_url, response)
+    if device.confirmed:
+        response.write('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="white"/></svg>')
+    else:
+        write_qrcode_image(device.config_url, response)
     return response
 
 
