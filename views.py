@@ -11,6 +11,7 @@ from django.db import transaction
 from django.http import JsonResponse, HttpResponse, HttpResponseRedirect, Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views import generic
 from django_otp import DEVICE_ID_SESSION_KEY
@@ -123,8 +124,10 @@ def activate_account(request, token):
 @login_required
 def otp(request):
     def _redirect(request):
-        redirect_url = request.GET.get('next', False)
-        if not redirect_url:
+        redirect_url = request.GET.get('next')
+        if not redirect_url or not url_has_allowed_host_and_scheme(
+            redirect_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
             redirect_url = settings.LOGIN_REDIRECT_URL
         return redirect(redirect_url)
     
